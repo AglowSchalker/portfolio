@@ -396,7 +396,11 @@ def fetch_bluesky_leads(queries: List[str], limit: int = 15, allow_nsfw: bool = 
 # AI & SMART TEMPLATE REPLY GENERATOR
 # ============================================================================
 
+_GEMINI_SKIP_BATCH = False
+
+
 def generate_reply_draft(lead: Dict[str, Any], profile: Dict[str, Any]) -> str:
+    global _GEMINI_SKIP_BATCH
     artist = profile.get("artist", {})
     links = profile.get("links", {})
     pricing = profile.get("pricing", {})
@@ -416,9 +420,9 @@ def generate_reply_draft(lead: Dict[str, Any], profile: Dict[str, Any]) -> str:
         for t in tiers[:3]
     )
 
-    # 1. Try Free Gemini API if key is set (with automatic fallback across free Flash models)
+    # 1. Try Free Gemini API if key is set (fast fallback across Flash models)
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if gemini_key:
+    if gemini_key and not _GEMINI_SKIP_BATCH:
         prompt = (
             f"You are writing a short, warm, authentic commission inquiry response on behalf of 2D digital artist '{nickname}'.\n"
             f"Client post title: {lead['title']}\n"
@@ -430,17 +434,22 @@ def generate_reply_draft(lead: Dict[str, Any], profile: Dict[str, Any]) -> str:
             "so they immediately see a real human read their post. Include the portfolio link and rates clearly. No cringe or robotic filler."
         )
         payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-        for model_name in ("gemini-3.8-flash", "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemma-4-26b-a4b-it"):
+        for model_name in ("gemini-3.8-flash", "gemini-flash-latest"):
             req_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={gemini_key}"
             req = urllib.request.Request(req_url, data=payload, headers={"Content-Type": "application/json"})
             try:
-                with urllib.request.urlopen(req, timeout=10) as resp:
+                with urllib.request.urlopen(req, timeout=6) as resp:
                     res_json = json.loads(resp.read().decode("utf-8"))
                     ai_text = res_json["candidates"][0]["content"]["parts"][0]["text"].strip()
                     if ai_text:
                         return ai_text
+            except urllib.error.HTTPError as e:
+                if e.code in (429, 503):
+                    continue
+                break
             except Exception:
                 continue
+        _GEMINI_SKIP_BATCH = True
 
     # 2. Smart Context-Aware Built-in Generator (Zero API keys required!)
     secret_prefix = f"[{secret_word}] " if secret_word else ""
