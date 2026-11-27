@@ -1,0 +1,29 @@
+name: Free Cloud Lead Watcher (Every 15 min)
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  hunt-leads:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Restore seen leads SQLite cache
+        uses: actions/cache@v4
+        with:
+          path: data/leads.db
+          key: leads-db-${{ github.run_id }}
+          restore-keys: |
+            leads-db-
+
+      - name: Run Lead Watcher once and notify Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 watcher/lead_watcher.py --once

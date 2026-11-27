@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.py[cod]
+data/leads.db
+assets/raw_art/
+.DS_Store

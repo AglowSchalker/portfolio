@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="page-title">AglowSchalker — Portfolio & Commission Calculator</title>
+  <link rel="icon" type="image/png" href="assets/avatar.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="brand">
+        <img id="nav-avatar" class="brand-avatar" src="assets/avatar.png" alt="Avatar" />
+        <span id="nav-name">AglowSchalker</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#portfolio" data-i18n="nav_portfolio">Portfolio</a>
+        <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
+        <a href="#calculator" data-i18n="nav_calculator">Calculator</a>
+        <a href="#tos" data-i18n="nav_tos">ToS & Process</a>
+      </nav>
+      <div class="lang-switch">
+        <button id="btn-en" class="lang-btn active" onclick="setLanguage('en')">EN ($)</button>
+        <button id="btn-ru" class="lang-btn" onclick="setLanguage('ru')">RU (₽)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" id="hero-section">
+    <div class="container hero-inner">
+      <div class="hero-avatar-wrap">
+        <img id="hero-avatar" class="hero-avatar" src="assets/avatar.png" alt="Schalker Avatar" />
+      </div>
+      <div class="status-pill">
+        <span class="pulse-dot"></span>
+        <span id="hero-status">COMMISSIONS OPEN • 4 SLOTS AVAILABLE</span>
+      </div>
+      <h1 id="hero-title">AglowSchalker | 2D Digital Artist</h1>
+      <p class="hero-tagline" id="hero-tagline">2D Character Illustrator • Fantasy, DnD, OCs, Anthro & Stylized Portraits</p>
+      <div class="badges-row">
+        <span class="badge">🚫🤖 100% Human Art (No AI)</span>
+        <span class="badge" id="badge-turnaround">⏱ Turnaround: 3–10 days</span>
+        <span class="badge">🛡️ SFW Only (No 18+)</span>
+        <span class="badge">💳 PayPal / Boosty / Cards</span>
+      </div>
+      <div class="hero-actions">
+        <a href="#calculator" class="btn btn-primary" data-i18n="cta_calculate">Calculate Commission Price</a>
+        <a href="#portfolio" class="btn btn-secondary" data-i18n="cta_gallery">View Portfolio</a>
+      </div>
+      <div class="social-links" id="social-links"></div>
+    </div>
+  </section>
+
+  <!-- Portfolio Gallery -->
+  <section id="portfolio" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 data-i18n="sec_portfolio_title">Selected Works</h2>
+        <p data-i18n="sec_portfolio_sub">Click any artwork to inspect details. Every piece includes step-by-step WIP approvals.</p>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all" data-i18n="filter_all">All Works</button>
+        <button class="filter-btn" data-filter="headshot">Headshot / Bust</button>
+        <button class="filter-btn" data-filter="halfbody">Half-Body</button>
+        <button class="filter-btn" data-filter="fullbody">Full-Body & Scenes</button>
+        <button class="filter-btn" data-filter="refsheet">Ref Sheets</button>
+        <button class="filter-btn" data-filter="wip">Sketch ➔ Final (WIP)</button>
+      </div>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </div>
+  </section>
+
+  <!-- Pricing Cards, Official Sheet & Will/Won't Draw -->
+  <section id="pricing" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2 data-i18n="sec_pricing_title">Commission Sheet & Base Rates</h2>
+        <p data-i18n="sec_pricing_sub">Choose Sketch, Flat Color, or Full Render. Up to 3 free revisions at the sketch stage.</p>
+      </div>
+
+      <div class="sheet-banner-card" id="sheet-banner-wrap">
+        <img id="commission-sheet-img" src="assets/commission_sheet.jpg" alt="Official Commission Price Sheet" onclick="openLightbox(this.src, 'Official Commission Sheet — Click to close')" />
+        <p class="sheet-caption" data-i18n="sheet_caption">Official Commission Price Sheet (Click to enlarge)</p>
+      </div>
+
+      <div class="pricing-grid" id="pricing-grid"></div>
+
+      <div class="prefs-grid">
+        <div class="pref-card pref-yes">
+          <h3 data-i18n="will_draw_title">✅ Will Draw</h3>
+          <ul id="will-draw-list"></ul>
+        </div>
+        <div class="pref-card pref-no">
+          <h3 data-i18n="wont_draw_title">❌ Won't Draw</h3>
+          <ul id="wont-draw-list"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Price Calculator -->
+  <section id="calculator" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 data-i18n="sec_calc_title">Interactive Commission Calculator</h2>
+        <p data-i18n="sec_calc_sub">Configure render style, framing, and characters below to get an instant quote and ready-to-send brief.</p>
+      </div>
+
+      <div class="calc-wrapper">
+        <div class="calc-form">
+          <div class="form-group">
+            <label data-i18n="calc_step_style">1. Render Style (Finish)</label>
+            <div class="style-selector" id="calc-styles"></div>
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="calc_step1">2. Framing / Coverage (Tier)</label>
+            <div class="tier-selector" id="calc-tiers"></div>
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="calc_step2">3. Number of Characters</label>
+            <div class="char-count-row">
+              <button type="button" class="char-btn active" data-chars="1">1 Character (Base)</button>
+              <button type="button" class="char-btn" data-chars="2">2 Characters (+80%)</button>
+              <button type="button" class="char-btn" data-chars="3">3 Characters (+160%)</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="calc_step3">4. Background & Add-ons</label>
+            <div class="addons-list" id="calc-addons"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="client-contact" data-i18n="calc_step4">5. Your Contact Handle (Discord, Reddit u/, Telegram, or Email)</label>
+            <input type="text" id="client-contact" placeholder="e.g. Discord: username / u/reddit_user / @telegram" />
+          </div>
+
+          <div class="form-group">
+            <label for="client-brief" data-i18n="calc_step5">6. Character & Pose Description / Reference Links</label>
+            <textarea id="client-brief" rows="3" placeholder="Briefly describe your character, outfit, mood, or paste reference links..."></textarea>
+          </div>
+        </div>
+
+        <!-- Live Quote Summary -->
+        <div class="calc-summary">
+          <div class="summary-card">
+            <div class="summary-header">
+              <span data-i18n="est_total_label">Estimated Total</span>
+              <div class="total-price" id="calc-total-price">$25</div>
+            </div>
+            <p class="summary-note" data-i18n="est_note">Includes high-res 300 DPI PNG + Sketch/Lineart/Color WIP updates.</p>
+
+            <div class="order-preview-label" data-i18n="order_text_label">Generated Request (Ready to copy & send):</div>
+            <pre class="order-preview" id="order-preview-box"></pre>
+
+            <div class="summary-actions">
+              <button type="button" class="btn btn-primary btn-full" id="btn-copy-order" onclick="copyOrderText()">
+                📋 <span data-i18n="btn_copy">Copy Order Brief</span>
+              </button>
+              <a id="btn-email-direct" href="#" class="btn btn-secondary btn-full">
+                ✉️ <span data-i18n="btn_send_email">Send via Email</span>
+              </a>
+              <a id="btn-tg-direct" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-full">
+                ✈️ <span data-i18n="btn_send_tg">Send via Telegram</span>
+              </a>
+            </div>
+            <div id="copy-toast" class="copy-toast" hidden>Copied to clipboard! Paste it in DM / Discord / Email.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Process & Terms of Service -->
+  <section id="tos" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2 data-i18n="sec_tos_title">Workflow & Terms of Service</h2>
+        <p data-i18n="sec_tos_sub">Clear, safe, and predictable process from rough sketch to final artwork.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h4 data-i18n="step1_title">Brief & References</h4>
+          <p data-i18n="step1_desc">Send your idea and character references using the calculator above. We confirm details & price.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h4 data-i18n="step2_title">Rough Sketch & Approval</h4>
+          <p data-i18n="step2_desc">50% deposit (or full payment). I draw the rough composition & pose — up to 3 free revisions here!</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h4 data-i18n="step3_title">Lineart & Base Colors</h4>
+          <p data-i18n="step3_desc">You receive WIP screenshots of clean lineart and color palette to verify every detail.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">04</div>
+          <h4 data-i18n="step4_title">Final Render & Delivery</h4>
+          <p data-i18n="step4_desc">Full shading, lighting & effects. Final high-res 300 DPI PNG delivered via Google Drive / Email.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox" hidden onclick="closeLightbox()">
+    <img id="lightbox-img" src="" alt="Artwork Preview" />
+    <div id="lightbox-caption" class="lightbox-caption"></div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p id="footer-text">© 2026 AglowSchalker • 100% Human-Made Digital Illustrations • No AI / No NFT / SFW Only</p>
+    </div>
+  </footer>
+
+  <script src="profile_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
