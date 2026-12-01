@@ -1,8 +1,9 @@
 name: Free Cloud Lead Watcher (Every 15 min)
 
 on:
-  schedule:
-    - cron: '*/15 * * * *'
+  # Раскомментируйте schedule, когда будете готовы получать уведомления каждые 15 минут:
+  # schedule:
+  #   - cron: '*/15 * * * *'
   workflow_dispatch:
 
 jobs:
