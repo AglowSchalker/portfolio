@@ -22,8 +22,9 @@
    - Отобраны и обработаны **22 чистых SFW-арта** + **2 наглядных WIP-сравнения (Sketch ➔ Final Render)** в галерее с защитной вотермаркой `© AglowSchalker • No AI / Do Not Repost`.
    - Интерактивный калькулятор с выбором **Render Style** (`Sketch` / `Flat Color` / `Full Render`), формата (`Up to Shoulder` .. `Full Body`), количества персонажей и допов, с кнопками отправки на `schalker.work@gmail.com` или в Telegram.
 
-4. **Готовые тексты для копипаста и чек-лист регистрации**:
-   - [`data/platform_checklist.md`](file:///home/xonar/job/artist/data/platform_checklist.md) — статус доступности `schalker` и `schalkerart` по всем платформам + ссылки.
+4. **Готовые тексты для копипаста, чек-лист регистрации и памятка художника**:
+   - [`HANDOFF_GUIDE.md`](file:///home/xonar/job/artist/HANDOFF_GUIDE.md) — простая инструкция для художника (как отвечать на заказы и безопасно принимать оплату).
+   - [`data/platform_checklist.md`](file:///home/xonar/job/artist/data/platform_checklist.md) — статус доступности `AglowSchalker` по всем платформам + ссылки.
    - [`data/profile_kit.md`](file:///home/xonar/job/artist/data/profile_kit.md) — готовые Bio (EN/RU), закреплённый пост `[For Hire]` и Terms of Service (ToS).
    - [`data/social_posts_queue.md`](file:///home/xonar/job/artist/data/social_posts_queue.md) — заголовки, сабреддиты и хэштеги под каждый загруженный арт.
 
@@ -33,12 +34,14 @@
 
 | Команда | Что делает |
 | :--- | :--- |
+| `python3 artist_cli.py doctor` | Полная тихая проверка всех модулей (сайт, ИИ, ТГ, вотчер) без спама в ТГ |
 | `python3 artist_cli.py setup` | Прогнать весь пайплайн обновления после изменения настроек или добавления новых артов |
 | `python3 artist_cli.py check <ник>` | Проверить доступность никнейма по всем арт-платформам |
 | `python3 artist_cli.py art` | Обработать картинки из `assets/raw_art/` (вотермарка + оптимизация + обновление сайта) |
 | `python3 artist_cli.py profile` | Сгенерировать тексты профилей (EN/RU), прайс-лист и Terms of Service |
 | `python3 artist_cli.py analyze` | Живая аналитика спроса и реальных бюджетов заказчиков на Reddit (без 18+) |
-| `python3 artist_cli.py hunt` | Разовый поиск свежих SFW-заказов `[Hiring]` с готовыми откликами |
+| `python3 artist_cli.py hunt` | Тихий поиск свежих SFW-заказов (добавьте `--send` для отправки в ТГ) |
+| `python3 artist_cli.py post` | Предпросмотр авто-постинга портфолио в Bluesky/ТГ (`--publish` для отправки) |
 | `python3 artist_cli.py watch` | Запустить бесконечный мониторинг заказов 24/7 с отправкой в Telegram |
 | `python3 artist_cli.py serve` | Открыть сайт-портфолио с калькулятором локально на `http://localhost:8080` |
 

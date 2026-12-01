@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title id="page-title">AglowSchalker — Portfolio & Commission Calculator</title>
+  <meta name="description" content="AglowSchalker — 2D Digital Artist. Fantasy, DnD, OCs, Anthro & Stylized Portraits. Sketch ($5–$30), Flat Color ($10–$60), Full Render ($25–$75). 100% Hand-Drawn, No AI." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="AglowSchalker — 2D Digital Artist & Commission Calculator" />
+  <meta property="og:description" content="Commissions OPEN! Fantasy, DnD, OCs, Anthro & Reference Sheets. Sketch from $5, Full Render $25–$75. 100% Human-Made Art." />
+  <meta property="og:url" content="https://aglowschalker.github.io/portfolio/" />
+  <meta property="og:image" content="https://aglowschalker.github.io/portfolio/assets/banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AglowSchalker — 2D Digital Artist & Commission Calculator" />
+  <meta name="twitter:description" content="Commissions OPEN! Sketch ($5–$30) / Flat Color ($10–$60) / Full Render ($25–$75)." />
+  <meta name="twitter:image" content="https://aglowschalker.github.io/portfolio/assets/banner.jpg" />
   <link rel="icon" type="image/png" href="assets/avatar.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -61,13 +71,13 @@
         <h2 data-i18n="sec_portfolio_title">Selected Works</h2>
         <p data-i18n="sec_portfolio_sub">Click any artwork to inspect details. Every piece includes step-by-step WIP approvals.</p>
       </div>
-      <div class="filter-bar">
-        <button class="filter-btn active" data-filter="all" data-i18n="filter_all">All Works</button>
-        <button class="filter-btn" data-filter="headshot">Headshot / Bust</button>
-        <button class="filter-btn" data-filter="halfbody">Half-Body</button>
-        <button class="filter-btn" data-filter="fullbody">Full-Body & Scenes</button>
-        <button class="filter-btn" data-filter="refsheet">Ref Sheets</button>
-        <button class="filter-btn" data-filter="wip">Sketch ➔ Final (WIP)</button>
+      <div class="filter-bar" id="filter-bar">
+        <button class="filter-btn active" data-filter="all" data-label-en="All Works" data-label-ru="Все работы">All Works</button>
+        <button class="filter-btn" data-filter="headshot" data-label-en="Headshot / Bust" data-label-ru="Портреты">Headshot / Bust</button>
+        <button class="filter-btn" data-filter="halfbody" data-label-en="Half-Body" data-label-ru="По пояс">Half-Body</button>
+        <button class="filter-btn" data-filter="fullbody" data-label-en="Full-Body & Scenes" data-label-ru="В полный рост и сцены">Full-Body & Scenes</button>
+        <button class="filter-btn" data-filter="refsheet" data-label-en="Ref Sheets" data-label-ru="Референс-листы">Ref Sheets</button>
+        <button class="filter-btn" data-filter="wip" data-label-en="Sketch ➔ Final (WIP)" data-label-ru="Скетч ➔ Финал">Sketch ➔ Final (WIP)</button>
       </div>
       <div class="gallery-grid" id="gallery-grid"></div>
     </div>
@@ -169,6 +179,7 @@
                 ✈️ <span data-i18n="btn_send_tg">Send via Telegram</span>
               </a>
             </div>
+            <div class="direct-handles" id="direct-handles"></div>
             <div id="copy-toast" class="copy-toast" hidden>Copied to clipboard! Paste it in DM / Discord / Email.</div>
           </div>
         </div>
@@ -206,13 +217,37 @@
           <p data-i18n="step4_desc">Full shading, lighting & effects. Final high-res 300 DPI PNG delivered via Google Drive / Email.</p>
         </div>
       </div>
+
+      <div class="tos-rules-grid">
+        <div class="pref-card">
+          <h3 data-i18n="tos_pay_title">💳 Payment & Revisions</h3>
+          <ul>
+            <li data-i18n="tos_pay_1">• Accepted: PayPal (Invoice), Boosty / Hipolink (Cards worldwide), Kaspi / СБП.</li>
+            <li data-i18n="tos_pay_2">• 50% upfront before sketch + 50% after sketch approval (100% upfront for sketches under $30).</li>
+            <li data-i18n="tos_pay_3">• Up to 3 free major revisions at the sketch stage; minor color tweaks included.</li>
+          </ul>
+        </div>
+        <div class="pref-card">
+          <h3 data-i18n="tos_rights_title">🛡️ Rights & Boundaries</h3>
+          <ul>
+            <li data-i18n="tos_rights_1">• Base rates are for Personal Use (avatars, DnD sheets, gifts, prints).</li>
+            <li data-i18n="tos_rights_2">• Commercial Use (books, games, merch, monetized streams) requires Commercial License.</li>
+            <li data-i18n="tos_rights_3">• 100% Human-Made, strictly SFW (no 18+/NSFW), and never for NFT or AI training.</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- Lightbox Modal -->
-  <div id="lightbox" class="lightbox" hidden onclick="closeLightbox()">
-    <img id="lightbox-img" src="" alt="Artwork Preview" />
-    <div id="lightbox-caption" class="lightbox-caption"></div>
+  <div id="lightbox" class="lightbox" hidden onclick="closeLightbox(event)">
+    <button type="button" class="lb-nav lb-prev" onclick="stepLightbox(-1, event)" aria-label="Previous">‹</button>
+    <div class="lb-content" onclick="event.stopPropagation()">
+      <button type="button" class="lb-close" onclick="closeLightbox()" aria-label="Close">✕</button>
+      <img id="lightbox-img" src="" alt="Artwork Preview" />
+      <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+    <button type="button" class="lb-nav lb-next" onclick="stepLightbox(1, event)" aria-label="Next">›</button>
   </div>
 
   <footer class="footer">

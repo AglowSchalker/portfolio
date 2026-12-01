@@ -150,11 +150,19 @@ FOR_HIRE_PATTERNS = [
     r"\(for\s*hire\)",
     r"\[artist\s+for\s+hire\]",
     r"commissions?\s+(?:are\s+)?open",
+    r"open\s+for\s+commissions",
     r"my\s+commissions\s+are\s+open",
     r"emergency\s+commissions",
     r"slots?\s+open",
     r"dm\s+me\s+if\s+interested\s+in\s+commissioning\s+me",
 ]
+
+ARTIST_PROMO_SIGNALS = (
+    r"(?:open\s+for\s+commissions|commission\s+price\s+list|price\s+list|here's\s+what\s+i\s+offer|"
+    r"bring\s+your\s+.*?\s+to\s+life|i'm\s+a\s+(?:new\s+)?artist|i\s+am\s+(?:an?\s+)?(?:digital\s+)?artist|"
+    r"feel\s+free\s+to\s+share\s+the\s+details\s+with\s+me|send\s+me\s+your\s+oc|drop\s+your\s+(?:ocs|refs)|"
+    r"#artmoots|#commissionsopen|commissions\s+open|vgen\.co/|ko-fi\.com/|artistree\.io/|\[for\s*hire\]|\(for\s*hire\))"
+)
 
 
 def is_client_hiring_post(title: str, body: str, flair: str = "", source: str = "", allow_nsfw: bool = True) -> bool:
@@ -178,11 +186,11 @@ def is_client_hiring_post(title: str, body: str, flair: str = "", source: str = 
         if re.search(r"\b(nsfw|18\+|r18|r-18|hentai|erotic|lewd|explicit|smut|porn|yiff|fetish)\b", combined):
             return False
 
-    # Reject obvious artist self-promotion posts
+    # Reject artist self-promotion posts anywhere in title or body
     for pat in FOR_HIRE_PATTERNS:
         if re.search(pat, title_flair):
             return False
-    if re.search(r"\[for\s*hire\]|\(for\s*hire\)|#commissionsopen|commissions\s+open|vgen\.co/|ko-fi\.com/|artistree\.io/", combined):
+    if re.search(ARTIST_PROMO_SIGNALS, combined):
         return False
 
     # On DrawForMe, exclude "Free Request" or "Offer"
@@ -190,10 +198,13 @@ def is_client_hiring_post(title: str, body: str, flair: str = "", source: str = 
         if "free" in title_flair or "offer" in title_flair:
             return False
 
-    # On Bluesky, require clear first-person hiring intent
+    # On Bluesky, require clear client-side intent (exclude "looking for an artist to bring your...")
     if source.lower() == "bluesky":
         bsky_intent = re.search(
-            r"(?:i\s+am\s+looking|i'm\s+looking|looking\s+to\s+commission|looking\s+for\s+an?\s+artist\s+to|anyone\s+know\s+an?\s+artist|want\s+to\s+commission|hiring\s+an?\s+artist\s+for)",
+            r"(?:i\s+am\s+looking\s+to\s+commission|i'm\s+looking\s+to\s+commission|"
+            r"looking\s+to\s+commission\s+an?\s+artist|looking\s+for\s+an?\s+artist\s+(?:for\s+my|to\s+draw\s+my)|"
+            r"anyone\s+open\s+for\s+commissions|anyone\s+know\s+an?\s+artist|want\s+to\s+commission\s+an?\s+artist|"
+            r"hiring\s+an?\s+artist\s+for\s+my|need\s+an?\s+artist\s+for\s+my)",
             combined,
         )
         return bool(bsky_intent)
@@ -392,6 +403,52 @@ def fetch_bluesky_leads(queries: List[str], limit: int = 15, allow_nsfw: bool = 
     return leads
 
 
+def fetch_rss_leads(feeds: List[Dict[str, str]], limit: int = 15, allow_nsfw: bool = True) -> List[Dict[str, Any]]:
+    leads: List[Dict[str, Any]] = []
+    for feed in feeds:
+        name = feed.get("name", "RSS")
+        url = feed.get("url", "")
+        lang = feed.get("lang", "en")
+        if not url:
+            continue
+        xml_text = http_get_text(url, timeout=8)
+        if not xml_text:
+            continue
+        try:
+            root = ET.fromstring(xml_text)
+            items = root.findall(".//item")[:limit]
+            for it in items:
+                title = html.unescape(it.findtext("title") or "").strip()
+                link = (it.findtext("link") or "").strip()
+                guid = (it.findtext("guid") or link).strip()
+                desc_raw = html.unescape(it.findtext("description") or "")
+                body = re.sub(r"<[^>]+>", " ", desc_raw)
+                body = re.sub(r"\s+", " ", body).strip()
+
+                combined = f"{title} {body}".lower()
+                if not allow_nsfw and re.search(r"\b(nsfw|18\+|эротик|порно)\b", combined):
+                    continue
+                # Skip unrelated purely technical/UI/motion/3D jobs on RU freelance feeds
+                if lang == "ru" and re.search(r"\b(figma|ui/ux|веб-дизайн|баннер для wb|ozon|карточк|верстк|3d|blender|after effects|логотип)\b", combined):
+                    continue
+
+                leads.append(
+                    {
+                        "id": f"rss_{guid}",
+                        "source": name,
+                        "author": "Заказчик",
+                        "title": title,
+                        "body": body[:1500],
+                        "url": link,
+                        "lang": lang,
+                        "created_utc": time.time(),
+                    }
+                )
+        except Exception:
+            continue
+    return leads
+
+
 # ============================================================================
 # AI & SMART TEMPLATE REPLY GENERATOR
 # ============================================================================
@@ -420,21 +477,26 @@ def generate_reply_draft(lead: Dict[str, Any], profile: Dict[str, Any]) -> str:
         for t in tiers[:3]
     )
 
-    # 1. Try Free Gemini API if key is set (fast fallback across Flash models)
+    # 1. Try Free Gemini API if key is set (fast fallback across verified Flash models)
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    is_ru = lead.get("lang") == "ru" or bool(re.search(r"[а-яА-ЯёЁ]{4,}", lead.get("title", "")))
     if gemini_key and not _GEMINI_SKIP_BATCH:
+        lang_hint = "in Russian" if is_ru else "in English"
         prompt = (
             f"You are writing a short, warm, authentic commission inquiry response on behalf of 2D digital artist '{nickname}'.\n"
             f"Client post title: {lead['title']}\n"
             f"Client post body: {lead['body'][:900]}\n"
             f"Detected secret anti-bot word (MUST include naturally if present): {secret_word or 'None'}\n"
             f"Artist portfolio: {portfolio_url} (Cara: {cara_url})\n"
-            f"Artist base rates: {tier_summary} (Turnaround: {turnaround}). Payment via PayPal/Boosty.\n"
-            "Write a concise 4-5 sentence reply in English that directly references specific details from the client's request "
-            "so they immediately see a real human read their post. Include the portfolio link and rates clearly. No cringe or robotic filler."
+            f"Artist base rates: {tier_summary} (Turnaround: {turnaround}). Payment via PayPal/Boosty/Kaspi.\n"
+            "Write a concise 4-5 sentence reply " + lang_hint + " that directly references specific details from the client's request "
+            "so they immediately see a real human read their post. Include the portfolio link and rates clearly. No cringe or robotic filler.\n"
+            "STRICT RULE: NEVER invent or claim personal demographics, identity, gender, ethnicity, background, or credentials for the artist. "
+            f"Include the EXACT full portfolio URL unchanged: {portfolio_url}. "
+            "If the client asks for a specific personal identity or skill the artist doesn't explicitly have, stay honest or focus strictly on the artwork, style, rates, and portfolio."
         )
         payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-        for model_name in ("gemini-3.8-flash", "gemini-flash-latest"):
+        for model_name in ("gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-3.8-flash"):
             req_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={gemini_key}"
             req = urllib.request.Request(req_url, data=payload, headers={"Content-Type": "application/json"})
             try:
@@ -451,23 +513,36 @@ def generate_reply_draft(lead: Dict[str, Any], profile: Dict[str, Any]) -> str:
                 continue
         _GEMINI_SKIP_BATCH = True
 
-    # 2. Smart Context-Aware Built-in Generator (Zero API keys required!)
+    # 2. Smart Context-Aware Built-in Generator (Word-boundary accurate, EN & RU)
+    if is_ru:
+        return (
+            f"Здравствуйте! Меня заинтересовал ваш заказ «{lead['title'][:70]}».\n\n"
+            f"🎨 Портфолио и калькулятор цен: {portfolio_url}\n"
+            f"💳 Оплата поэтапная (50% после утверждения скетча), срок работы {turnaround}.\n\n"
+            f"Присылаю промежуточные этапы (скетч -> цвет -> финальный рендер), правки по скетчу бесплатные. "
+            f"Буду рада обсудить детали в личке или на почте {artist.get('contact_email', '')}!"
+        )
+
     secret_prefix = f"[{secret_word}] " if secret_word else ""
-    topic_phrase = "your project"
+    topic_phrase = "your illustration project"
     body_lower = f"{lead['title']} {lead['body']}".lower()
-    if "dnd" in body_lower or "d&d" in body_lower or "party" in body_lower:
-        topic_phrase = "your DnD character / party illustration"
-    elif "oc" in body_lower or "original character" in body_lower:
+    if re.search(r"\b(?:dnd|d&d|pathfinder|ttrpg|campaign|party)\b", body_lower):
+        topic_phrase = "your DnD / TTRPG character illustration"
+    elif re.search(r"\b(?:oc|ocs|original\s+character|fursona)\b", body_lower):
         topic_phrase = "your Original Character (OC)"
-    elif "book cover" in body_lower or "cover" in body_lower:
-        topic_phrase = "your book/cover illustration"
-    elif "couple" in body_lower or "gift" in body_lower:
-        topic_phrase = "your couple/gift illustration"
-    elif "vtuber" in body_lower or "pngtuber" in body_lower:
+    elif re.search(r"\b(?:book\s+cover|cover\s+art|novel)\b", body_lower):
+        topic_phrase = "your book cover illustration"
+    elif re.search(r"\b(?:map|cartography)\b", body_lower):
+        topic_phrase = "your illustrated map"
+    elif re.search(r"\b(?:banner|pfp|avatar|icon|emblem|patreon)\b", body_lower):
+        topic_phrase = "your profile art / banner set"
+    elif re.search(r"\b(?:couple|wedding|anniversary|gift)\b", body_lower):
+        topic_phrase = "your couple / gift illustration"
+    elif re.search(r"\b(?:vtuber|pngtuber)\b", body_lower):
         topic_phrase = "your VTuber / streamer art"
-    elif "furry" in body_lower or "anthro" in body_lower or "dragon" in body_lower:
+    elif re.search(r"\b(?:furry|anthro|dragon|creature)\b", body_lower):
         topic_phrase = "your character / creature illustration"
-    elif "portrait" in body_lower or "headshot" in body_lower:
+    elif re.search(r"\b(?:portrait|headshot|bust)\b", body_lower):
         topic_phrase = "your portrait illustration"
     elif matched_tags:
         topic_phrase = f"your {matched_tags[0]} illustration"
@@ -648,23 +723,31 @@ def run_market_analysis(profile: Dict[str, Any]) -> str:
 # MAIN SCAN LOOP
 # ============================================================================
 
-def scan_once(profile: Dict[str, Any], conn: sqlite3.Connection, min_score: int = 45) -> List[Dict[str, Any]]:
+def scan_once(
+    profile: Dict[str, Any],
+    conn: sqlite3.Connection,
+    min_score: int = 45,
+    save_db: bool = True,
+) -> List[Dict[str, Any]]:
     settings = profile.get("watcher_settings", {})
     allow_nsfw = profile.get("styles_and_Preferences", {}).get("allow_nsfw", True)
     subs = settings.get("subreddits", ["HungryArtists", "artcommissions", "commissions"])
-    bsky_queries = settings.get("bluesky_queries", ["looking for artist commission"])
+    bsky_queries = settings.get("bluesky_queries", ["looking to commission artist"])
+    rss_feeds = settings.get("rss_feeds", [])
 
     raw_leads: List[Dict[str, Any]] = []
     for sub in subs:
         raw_leads.extend(fetch_reddit_subreddit(sub, limit=25, allow_nsfw=allow_nsfw))
     raw_leads.extend(fetch_bluesky_leads(bsky_queries, limit=12, allow_nsfw=allow_nsfw))
+    if rss_feeds:
+        raw_leads.extend(fetch_rss_leads(rss_feeds, limit=15, allow_nsfw=allow_nsfw))
 
     new_qualified: List[Dict[str, Any]] = []
     seen_in_batch = set()
 
     for lead in raw_leads:
         lid = lead["id"]
-        if lid in seen_in_batch or is_seen(conn, lid):
+        if lid in seen_in_batch or (save_db and is_seen(conn, lid)):
             continue
         seen_in_batch.add(lid)
 
@@ -679,7 +762,8 @@ def scan_once(profile: Dict[str, Any], conn: sqlite3.Connection, min_score: int 
         lead["score"] = score
         lead["matched_tags"] = matched_tags
 
-        mark_seen(conn, lead)
+        if save_db:
+            mark_seen(conn, lead)
 
         if score >= min_score:
             lead["reply_draft"] = generate_reply_draft(lead, profile)
@@ -719,6 +803,8 @@ def main() -> None:
     parser.add_argument("--once", action="store_true", help="Run a single scan and exit")
     parser.add_argument("--analyze", action="store_true", help="Run live Reddit market demand analysis")
     parser.add_argument("--reset-db", action="store_true", help="Clear seen leads database before scanning")
+    parser.add_argument("--dry-run", action="store_true", help="Scan & print leads without sending to Telegram or saving DB")
+    parser.add_argument("--limit", type=int, default=10, help="Max leads to send/display per run")
     parser.add_argument("--min-score", type=int, default=45, help="Minimum match score (0-100)")
     args = parser.parse_args()
 
@@ -730,28 +816,38 @@ def main() -> None:
         print(f"\n✅ Полный отчет сохранен в: {MARKET_REPORT_PATH}")
         return
 
-    if args.reset_db and DB_PATH.exists():
+    if args.reset_db and not args.dry_run and DB_PATH.exists():
         DB_PATH.unlink()
 
     conn = init_db()
     interval = profile.get("watcher_settings", {}).get("poll_interval_seconds", 180)
 
     if args.once:
-        print("🚀 Запуск сканирования заказов (Reddit + Bluesky)...")
-        leads = scan_once(profile, conn, min_score=args.min_score)
+        print("🚀 Запуск сканирования заказов (Reddit + Bluesky + Habr RSS)...")
+        leads = scan_once(profile, conn, min_score=args.min_score, save_db=not args.dry_run)
         print(f"✅ Найдено новых подходящих заказов: {len(leads)}")
         if leads:
             save_latest_leads_markdown(leads)
             print(f"📄 Карточки заказов с готовыми откликами сохранены в: {LATEST_REPORT_PATH}")
+            if args.dry_run:
+                print("🧪 Режим --dry-run (в Telegram не отправляется). Топ-3 найденных заказа:\n")
+                for ld in leads[: min(3, args.limit)]:
+                    sec = f" | 🔑 Секретное слово: '{ld['secret_word']}'" if ld.get("secret_word") else ""
+                    print(f"• [{ld['source']}] ({ld['score']}%) {ld['title'][:80]}")
+                    print(f"  💰 Бюджет: {ld['budget_text']}{sec}")
+                    print(f"  🔗 {ld['url']}")
+                    print(f"  ✍️ Черновик отклика:\n    {ld['reply_draft'].replace(chr(10), chr(10) + '    ')}\n")
+                return
+
             sent_count = 0
-            for ld in leads[:10]:
+            for ld in leads[: args.limit]:
                 if send_telegram_lead(ld):
                     sent_count += 1
                     time.sleep(0.5)
             if sent_count:
                 print(f"📲 Отправлено в Telegram: {sent_count} уведомлений.")
             else:
-                print("ℹ️ Telegram токен пока не задан в .env — вывожу топ-3 заказа прямо сюда:\n")
+                print("ℹ️ Telegram токен/чат пока не задан — вывожу топ-3 заказа прямо сюда:\n")
                 for ld in leads[:3]:
                     sec = f" | 🔑 Секретное слово: '{ld['secret_word']}'" if ld.get("secret_word") else ""
                     print(f"• [{ld['source']}] ({ld['score']}%) {ld['title'][:80]}")

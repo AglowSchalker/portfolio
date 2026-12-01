@@ -91,6 +91,13 @@ window.ARTIST_PROFILE = {
       "video editor",
       "logo designer",
       "tattoo design only",
+      "soundtrack",
+      "music composer",
+      "composer",
+      "voice actor",
+      "voice acting",
+      "audio engineer",
+      "sfx",
       "unpaid",
       "free request",
       "volunteer",
@@ -237,14 +244,24 @@ window.ARTIST_PROFILE = {
       "gameDevClassifieds",
       "BookCovers",
       "DrawForMe",
-      "starvingartists"
+      "starvingartists",
+      "fantasyartists",
+      "tabletopartists",
+      "dndcommissions"
+    ],
+    "rss_feeds": [
+      {
+        "name": "Habr Freelance",
+        "url": "https://freelance.habr.com/tasks.rss?categories=design_illustrations",
+        "lang": "ru"
+      }
     ],
     "bluesky_queries": [
-      "looking for artist commission",
-      "hiring artist dnd",
       "looking to commission artist",
+      "looking for an artist to draw",
       "hiring 2d artist",
-      "looking for furry artist commission"
+      "hiring character artist",
+      "anyone open for commissions"
     ],
     "poll_interval_seconds": 180
   },

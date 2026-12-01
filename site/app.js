@@ -5,6 +5,8 @@ let selectedStyleId = "render";
 let selectedTierIndex = 0;
 let selectedChars = 1;
 let selectedAddonIds = new Set();
+let activeLightboxList = [];
+let activeLightboxIdx = 0;
 
 const I18N = {
   en: {
@@ -16,7 +18,6 @@ const I18N = {
     cta_gallery: "View Portfolio",
     sec_portfolio_title: "Selected Works",
     sec_portfolio_sub: "Click any artwork to inspect details. Every piece includes step-by-step WIP approvals.",
-    filter_all: "All Works",
     sec_pricing_title: "Commission Sheet & Base Rates",
     sec_pricing_sub: "Choose Sketch, Flat Color, or Full Render. Up to 3 free revisions at the sketch stage.",
     sheet_caption: "Official Commission Price Sheet (Click to enlarge)",
@@ -45,7 +46,15 @@ const I18N = {
     step3_title: "Lineart & Base Colors",
     step3_desc: "You receive WIP screenshots of clean lineart and color palette to verify every detail.",
     step4_title: "Final Render & Delivery",
-    step4_desc: "Full shading, lighting & effects. Final high-res 300 DPI PNG delivered via Google Drive / Email."
+    step4_desc: "Full shading, lighting & effects. Final high-res 300 DPI PNG delivered via Google Drive / Email.",
+    tos_pay_title: "💳 Payment & Revisions",
+    tos_pay_1: "• Accepted: PayPal (Invoice), Boosty / Hipolink (Cards worldwide), Kaspi / СБП.",
+    tos_pay_2: "• 50% upfront before sketch + 50% after sketch approval (100% upfront for sketches under $30).",
+    tos_pay_3: "• Up to 3 free major revisions at the sketch stage; minor color tweaks included.",
+    tos_rights_title: "🛡️ Rights & Boundaries",
+    tos_rights_1: "• Base rates are for Personal Use (avatars, DnD sheets, gifts, prints).",
+    tos_rights_2: "• Commercial Use (books, games, merch, monetized streams) requires Commercial License.",
+    tos_rights_3: "• 100% Human-Made, strictly SFW (no 18+/NSFW), and never for NFT or AI training."
   },
   ru: {
     nav_portfolio: "Портфолио",
@@ -56,7 +65,6 @@ const I18N = {
     cta_gallery: "Смотреть работы",
     sec_portfolio_title: "Примеры работ",
     sec_portfolio_sub: "Нажми на любой арт для увеличения. Каждый заказ включает показ скетча, лайна и цвета.",
-    filter_all: "Все работы",
     sec_pricing_title: "Прайс-лист (Commission Sheet)",
     sec_pricing_sub: "Три уровня детализации: Sketch, Flat Color и Full Render. До 3 бесплатных правок на скетче.",
     sheet_caption: "Официальный прайс-лист художника (нажми для увеличения)",
@@ -85,7 +93,15 @@ const I18N = {
     step3_title: "Лайн и базовые цвета",
     step3_desc: "Присылаю скриншот чистового лайна и палитры, чтобы убедиться, что всё выглядит идеально.",
     step4_title: "Финальный рендер",
-    step4_desc: "Полная проработка света, теней и деталей. Отправляю готовый файл в максимальном качестве."
+    step4_desc: "Полная проработка света, теней и деталей. Отправляю готовый файл в максимальном качестве.",
+    tos_pay_title: "💳 Оплата и правки",
+    tos_pay_1: "• Оплата: PayPal, Boosty / Hipolink (зарубежные карты), Kaspi / СБП.",
+    tos_pay_2: "• 50% предоплата до скетча + 50% после утверждения скетча (для скетчей до $30 — 100%).",
+    tos_pay_3: "• До 3 бесплатных крупных правок на этапе скетча; мелкие правки цвета включены.",
+    tos_rights_title: "🛡️ Права и ограничения",
+    tos_rights_1: "• Базовая цена — для личного использования (аватарки, DnD-листы, подарки, печать для себя).",
+    tos_rights_2: "• Коммерческое использование (книги, игры, мерч, стримы) требует коммерческой лицензии.",
+    tos_rights_3: "• 100% ручная работа, строго SFW (без 18+), запрещено для NFT и обучения ИИ."
   }
 };
 
@@ -108,6 +124,17 @@ function formatUsdValue(usd) {
   return `$${usd}`;
 }
 
+function updateFilterLabels(gallery) {
+  document.querySelectorAll(".filter-btn").forEach((btn) => {
+    const f = btn.getAttribute("data-filter");
+    const baseLabel = currentLang === "ru"
+      ? (btn.getAttribute("data-label-ru") || btn.textContent)
+      : (btn.getAttribute("data-label-en") || btn.textContent);
+    const count = f === "all" ? gallery.length : gallery.filter((x) => x.category === f).length;
+    btn.textContent = `${baseLabel} (${count})`;
+  });
+}
+
 function renderSite() {
   const profile = getProfile();
   const artist = profile.artist || {};
@@ -116,9 +143,9 @@ function renderSite() {
   const links = profile.links || {};
   const gallery = profile.gallery || [];
 
-  document.getElementById("page-title").textContent = `${artist.display_name || "Schalker"} — Portfolio & Commissions`;
-  document.getElementById("nav-name").textContent = artist.nickname || "Schalker";
-  document.getElementById("hero-title").textContent = artist.display_name || "Schalker | 2D Digital Artist";
+  document.getElementById("page-title").textContent = `${artist.display_name || "AglowSchalker"} — Portfolio & Commissions`;
+  document.getElementById("nav-name").textContent = artist.nickname || "AglowSchalker";
+  document.getElementById("hero-title").textContent = artist.display_name || "AglowSchalker | 2D Digital Artist";
   document.getElementById("hero-tagline").textContent =
     currentLang === "ru" ? (artist.tagline_ru || artist.tagline_en) : (artist.tagline_en || "");
 
@@ -169,7 +196,8 @@ function renderSite() {
     if (dict[key]) el.textContent = dict[key];
   });
 
-  // Gallery
+  // Gallery + Counts
+  updateFilterLabels(gallery);
   const activeFilterBtn = document.querySelector(".filter-btn.active");
   const activeFilter = activeFilterBtn ? activeFilterBtn.getAttribute("data-filter") : "all";
   renderGallery(gallery, activeFilter);
@@ -269,6 +297,17 @@ function renderSite() {
     calcAddons.appendChild(label);
   });
 
+  // Quick copy handle pills
+  const handlesBox = document.getElementById("direct-handles");
+  if (handlesBox) {
+    const discord = artist.discord_username || "aglowschalker";
+    const email = artist.contact_email || "schalker.work@gmail.com";
+    handlesBox.innerHTML = `
+      <button type="button" class="handle-pill" onclick="copyValue('${discord}', 'Discord: ${discord}')">💬 Discord: ${discord}</button>
+      <button type="button" class="handle-pill" onclick="copyValue('${email}', 'Email: ${email}')">✉️ ${email}</button>
+    `;
+  }
+
   updateCalculatorQuote();
 }
 
@@ -276,10 +315,11 @@ function renderGallery(items, filter) {
   const grid = document.getElementById("gallery-grid");
   grid.innerHTML = "";
   const filtered = filter === "all" ? items : items.filter((x) => x.category === filter);
-  filtered.forEach((item) => {
+  activeLightboxList = filtered;
+  filtered.forEach((item, idx) => {
     const card = document.createElement("div");
     card.className = "gallery-card";
-    card.onclick = () => openLightbox(item.file, item.title);
+    card.onclick = () => openLightboxAt(idx);
     card.innerHTML = `
       <img src="${item.file}" alt="${item.title}" loading="lazy" />
       <div class="gallery-meta">
@@ -340,7 +380,7 @@ function updateCalculatorQuote() {
   const addonsLine = chosenAddonNames.length ? chosenAddonNames.join(", ") : "Standard / Simple BG";
 
   const orderSummary =
-`🎨 COMMISSION REQUEST — ${artist.nickname || "Schalker"}
+`🎨 COMMISSION REQUEST — ${artist.nickname || "AglowSchalker"}
 • Style: ${styleName}
 • Format: ${tierName}
 • Characters: ${selectedChars}
@@ -364,14 +404,25 @@ function updateCalculatorQuote() {
   }
 }
 
+function showToast(msg) {
+  const toast = document.getElementById("copy-toast");
+  toast.textContent = msg;
+  toast.hidden = false;
+  setTimeout(() => {
+    toast.hidden = true;
+  }, 3500);
+}
+
+function copyValue(val, label) {
+  navigator.clipboard.writeText(val).then(() => {
+    showToast(currentLang === "ru" ? `Скопировано: ${label}` : `Copied: ${label}`);
+  });
+}
+
 function copyOrderText() {
   const text = document.getElementById("order-preview-box").textContent;
   navigator.clipboard.writeText(text).then(() => {
-    const toast = document.getElementById("copy-toast");
-    toast.hidden = false;
-    setTimeout(() => {
-      toast.hidden = true;
-    }, 3500);
+    showToast(currentLang === "ru" ? "Заявка скопирована! Отправь в Discord / Telegram / Email." : "Copied to clipboard! Paste it in DM / Discord / Email.");
   });
 }
 
@@ -382,6 +433,13 @@ function setLanguage(lang) {
   renderSite();
 }
 
+function openLightboxAt(idx) {
+  if (!activeLightboxList.length) return;
+  activeLightboxIdx = (idx + activeLightboxList.length) % activeLightboxList.length;
+  const item = activeLightboxList[activeLightboxIdx];
+  openLightbox(item.file, `${item.title} (${activeLightboxIdx + 1}/${activeLightboxList.length})`);
+}
+
 function openLightbox(src, caption) {
   const lb = document.getElementById("lightbox");
   document.getElementById("lightbox-img").src = src;
@@ -389,9 +447,24 @@ function openLightbox(src, caption) {
   lb.hidden = false;
 }
 
-function closeLightbox() {
+function stepLightbox(delta, ev) {
+  if (ev) ev.stopPropagation();
+  if (!activeLightboxList.length) return;
+  openLightboxAt(activeLightboxIdx + delta);
+}
+
+function closeLightbox(ev) {
+  if (ev && ev.target !== document.getElementById("lightbox")) return;
   document.getElementById("lightbox").hidden = true;
 }
+
+document.addEventListener("keydown", (e) => {
+  const lb = document.getElementById("lightbox");
+  if (lb.hidden) return;
+  if (e.key === "Escape") lb.hidden = true;
+  if (e.key === "ArrowLeft") stepLightbox(-1);
+  if (e.key === "ArrowRight") stepLightbox(1);
+});
 
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".filter-btn").forEach((btn) => {
