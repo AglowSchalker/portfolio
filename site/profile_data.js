@@ -12,7 +12,7 @@ window.ARTIST_PROFILE = {
     "turnaround_days": "3–10 days",
     "contact_email": "schalker.work@gmail.com",
     "telegram_username": "",
-    "discord_username": "aglowschalker",
+    "discord_username": "schalkerr",
     "avatar_url": "assets/avatar.png",
     "banner_url": "assets/banner.jpg",
     "commission_sheet_url": "assets/commission_sheet.jpg"

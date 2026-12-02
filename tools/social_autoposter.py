@@ -71,13 +71,21 @@ def build_post_caption(item: Dict[str, Any], profile: Dict[str, Any], lang: str 
             f"#арт #диджиталарт #комишки #иллюстрация #персонаж"
         )
 
-    return (
+    caption = (
         f"✨ {title} ✨\n\n"
-        f"Commissions OPEN ({slots} slots)! Sketch $5–$30 | Flat $10–$60 | Full Render $25–$75\n"
-        f"🎨 Portfolio & Price Calculator: {portfolio}\n"
+        f"Commissions OPEN ({slots} slots)! Sketch $5–$30 | Flat $10–$60 | Render $25–$75\n"
+        f"🎨 Portfolio & Calc: {portfolio}\n"
         f"🚫 100% Hand-drawn (No AI, SFW)\n\n"
-        f"#art #digitalart #commissionsopen #characterart #oc #humanartist{extra_tags}"
+        f"#art #digitalart #commissionsopen #oc #humanartist{extra_tags}"
     )
+    if len(caption) > 290:
+        caption = (
+            f"✨ {title} ✨\n\n"
+            f"Commissions OPEN! Sketch $5–$30 | Full Render $25–$75\n"
+            f"🎨 {portfolio}\n"
+            f"#art #digitalart #commissionsopen #oc #humanartist{extra_tags}"
+        )[:295]
+    return caption
 
 
 def build_bluesky_facets(text: str) -> List[Dict[str, Any]]:
@@ -147,8 +155,11 @@ def bsky_create_post(
         data=json.dumps({"repo": did, "collection": "app.bsky.feed.post", "record": record}).encode("utf-8"),
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {jwt}"},
     )
-    with urllib.request.urlopen(post_req, timeout=12) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(post_req, timeout=12) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Bluesky createRecord {e.code}: {e.read().decode('utf-8', errors='replace')}") from e
 
 
 def setup_bluesky_profile_and_pin(profile: Dict[str, Any], handle: str, app_password: str) -> None:
@@ -158,7 +169,7 @@ def setup_bluesky_profile_and_pin(profile: Dict[str, Any], handle: str, app_pass
     nick = artist.get("nickname", "AglowSchalker")
     slots = artist.get("slots_available", 4)
     email = artist.get("contact_email", "schalker.work@gmail.com")
-    discord = artist.get("discord_username", "aglowschalker")
+    discord = artist.get("discord_username", "schalkerr")
     portfolio = links.get("portfolio_main", "https://aglowschalker.github.io/portfolio")
 
     auth = bsky_login(handle, app_password)
@@ -169,15 +180,14 @@ def setup_bluesky_profile_and_pin(profile: Dict[str, Any], handle: str, app_pass
     sheet_path = BASE_DIR / "assets" / "export" / "commission_sheet.jpg"
     collage_path = BASE_DIR / "assets" / "export" / "reddit_for_hire_collage.jpg"
 
-    # 1. Publish pinned commission sheet + collage post
+    # 1. Publish pinned commission sheet + collage post (strictly <= 300 graphemes)
     pin_caption = (
-        f"📌 COMMISSIONS OPEN ({slots} slots) — {nick}!\n\n"
-        f"• Sketch: $5–$30 | Flat Color: $10–$60 | Full Render: $25–$75\n"
-        f"• DnD, OCs, Fantasy, Anthro/Furry, Ref Sheets (SFW Only • No AI 🚫🤖)\n\n"
-        f"🎨 Portfolio & Price Calculator: {portfolio}\n"
-        f"📩 Discord: {discord} | Email: {email}\n\n"
+        f"📌 COMMISSIONS OPEN ({slots} slots) — {nick}!\n"
+        f"Sketch $5–$30 | Flat $10–$60 | Full Render $25–$75\n"
+        f"🎨 Portfolio & Calc: {portfolio}\n"
+        f"📩 Discord: {discord} | {email}\n\n"
         f"#commissionsopen #dndart #characterart #furryart #humanartist #noai"
-    )
+    )[:295]
     pin_images = []
     if sheet_path.exists():
         pin_images.append(
@@ -196,13 +206,13 @@ def setup_bluesky_profile_and_pin(profile: Dict[str, Any], handle: str, app_pass
     pin_res = bsky_create_post(jwt, did, pin_caption, pin_images)
     print(f"✅ Закреплённый пост с прайсом опубликован: {pin_res.get('uri', '')}")
 
-    # 2. Update Bluesky profile (displayName, description, avatar, banner, pinnedPost)
+    # 2. Update Bluesky profile (description maxGraphemes = 256)
     bio_text = (
-        f"🎨 {artist.get('tagline_en', '2D Digital Artist')}\n"
-        f"✨ Commissions: {artist.get('status', 'OPEN')} ({slots} slots) | SFW | No AI 🚫🤖\n"
+        f"🎨 2D Character Artist • Fantasy, DnD, OCs & Anthro\n"
+        f"✨ Commissions OPEN | SFW | No AI 🚫🤖\n"
         f"💬 Discord: {discord} | ✉️ {email}\n"
         f"🔗 {portfolio}"
-    )
+    )[:250]
     profile_record: Dict[str, Any] = {
         "$type": "app.bsky.actor.profile",
         "displayName": nick,
@@ -227,9 +237,12 @@ def setup_bluesky_profile_and_pin(profile: Dict[str, Any], handle: str, app_pass
         ).encode("utf-8"),
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {jwt}"},
     )
-    with urllib.request.urlopen(put_req, timeout=15) as resp:
-        if resp.status == 200:
-            print(f"✅ Профиль Bluesky ({handle}) оформлен: аватарка, баннер, Bio и закреп поставлены!")
+    try:
+        with urllib.request.urlopen(put_req, timeout=15) as resp:
+            if resp.status == 200:
+                print(f"✅ Профиль Bluesky ({handle}) оформлен: аватарка, баннер, Bio и закреп поставлены!")
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Bluesky putRecord {e.code}: {e.read().decode('utf-8', errors='replace')}") from e
 
 
 def post_to_bluesky(item: Dict[str, Any], caption: str, handle: str, app_password: str) -> str:
@@ -275,6 +288,24 @@ def post_to_telegram_channel(item: Dict[str, Any], caption: str, token: str, cha
         return resp.status == 200
 
 
+def interleave_by_category(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Orders artworks across categories (headshot, fullbody, wip, refsheet, halfbody) for feed variety."""
+    buckets: Dict[str, List[Dict[str, Any]]] = {}
+    order = ["headshot", "fullbody", "wip", "refsheet", "halfbody"]
+    for it in items:
+        cat = it.get("category", "other")
+        buckets.setdefault(cat, []).append(it)
+    result: List[Dict[str, Any]] = []
+    remaining = True
+    while remaining:
+        remaining = False
+        for cat in order + [c for c in buckets if c not in order]:
+            if buckets.get(cat):
+                result.append(buckets[cat].pop(0))
+                remaining = True
+    return result
+
+
 def main() -> None:
     load_env(BASE_DIR / ".env")
     parser = argparse.ArgumentParser(description="Publish portfolio works to Bluesky / Telegram channel")
@@ -305,7 +336,8 @@ def main() -> None:
 
     for plat in platforms:
         already = set(history.get(plat, []))
-        pending = [g for g in gallery if g["file"] not in already][: args.limit]
+        pending_all = interleave_by_category([g for g in gallery if g["file"] not in already])
+        pending = pending_all[: args.limit]
         if not pending:
             print(f"ℹ️ [{plat}] Все {len(gallery)} артов уже опубликованы!")
             continue
@@ -329,6 +361,7 @@ def main() -> None:
                 uri = post_to_bluesky(item, caption, handle, app_pw)
                 print(f"✅ Опубликовано в Bluesky: {uri}")
                 history.setdefault("bluesky", []).append(item["file"])
+                save_history(history)
             elif plat == "telegram":
                 tok = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
                 chan = os.environ.get("TELEGRAM_CHANNEL_ID", "").strip()
@@ -338,6 +371,7 @@ def main() -> None:
                 if post_to_telegram_channel(item, caption, tok, chan):
                     print(f"✅ Опубликовано в Telegram-канал {chan}: {item['title']}")
                     history.setdefault("telegram", []).append(item["file"])
+                    save_history(history)
 
     if args.publish:
         save_history(history)

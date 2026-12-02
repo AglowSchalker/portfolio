@@ -9,7 +9,7 @@
 ```text
 🎨 2D Character Illustrator • Fantasy, DnD, OCs, Anthro & Stylized Portraits
 ✨ Commissions: OPEN (4 slots) | SFW Only | No AI 🚫🤖
-✉️ schalker.work@gmail.com | Discord: aglowschalker
+✉️ schalker.work@gmail.com | Discord: schalkerr
 🔗 Portfolio & Price Calculator: https://aglowschalker.github.io/portfolio
 ```
 
@@ -35,7 +35,7 @@ Hi! I'm AglowSchalker, a 2D digital illustrator specializing in semi-realistic &
 • High-resolution 300 DPI PNG ready for avatars, character sheets, prints & gifts
 
 💳 Payment Methods: PayPal (Invoice) / Boosty / Hipolink / Lava.top (Cards worldwide) / Kaspi / СБП (СНГ)
-📫 Contact: schalker.work@gmail.com | Discord: aglowschalker | Reddit DM
+📫 Contact: schalker.work@gmail.com | Discord: schalkerr | Reddit DM
 🔗 Interactive Price Calculator & Gallery: https://aglowschalker.github.io/portfolio
 ```
 
@@ -79,7 +79,7 @@ Hi everyone! I'm **AglowSchalker** and my commissions are currently **OPEN** (4 
 ❌ NFT, Blockchain or AI-Training / AI-Assisted Requests
 
 ### 🛠 Process & Payment:
-1. Send your character references & idea via DM, email (`schalker.work@gmail.com`), Discord (`aglowschalker`), or my website calculator.
+1. Send your character references & idea via DM, email (`schalker.work@gmail.com`), Discord (`schalkerr`), or my website calculator.
 2. We confirm the price and I create a rough sketch (up to 3 free revisions at the sketch stage).
 3. Payment via **PayPal (Invoice) / Boosty / Hipolink / Lava.top (Cards worldwide) / Kaspi / СБП (СНГ)** (50% upfront / 50% after sketch approval, or 100% upfront for sketches).
 4. You receive regular WIP updates (sketch -> lineart/flat color -> final shading) and the high-res 300 DPI PNG within **3–10 days**!
