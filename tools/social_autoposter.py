@@ -105,8 +105,7 @@ def build_bluesky_facets(text: str) -> List[Dict[str, Any]]:
     return facets
 
 
-def post_to_bluesky(item: Dict[str, Any], caption: str, handle: str, app_password: str) -> str:
-    # 1. Authenticate session
+def bsky_login(handle: str, app_password: str) -> Dict[str, str]:
     session_req = urllib.request.Request(
         "https://bsky.social/xrpc/com.atproto.server.createSession",
         data=json.dumps({"identifier": handle, "password": app_password}).encode("utf-8"),
@@ -114,21 +113,25 @@ def post_to_bluesky(item: Dict[str, Any], caption: str, handle: str, app_passwor
     )
     with urllib.request.urlopen(session_req, timeout=12) as resp:
         session = json.loads(resp.read().decode("utf-8"))
-    jwt = session["accessJwt"]
-    did = session["did"]
+    return {"jwt": session["accessJwt"], "did": session["did"]}
 
-    # 2. Upload image blob
-    img_path = SITE_DIR / item["file"]
-    img_bytes = img_path.read_bytes()
+
+def bsky_upload_blob(img_path: Path, jwt: str, mime: str = "image/jpeg") -> Dict[str, Any]:
     upload_req = urllib.request.Request(
         "https://bsky.social/xrpc/com.atproto.repo.uploadBlob",
-        data=img_bytes,
-        headers={"Content-Type": "image/jpeg", "Authorization": f"Bearer {jwt}"},
+        data=img_path.read_bytes(),
+        headers={"Content-Type": mime, "Authorization": f"Bearer {jwt}"},
     )
     with urllib.request.urlopen(upload_req, timeout=20) as resp:
-        blob = json.loads(resp.read().decode("utf-8"))["blob"]
+        return json.loads(resp.read().decode("utf-8"))["blob"]
 
-    # 3. Create post record
+
+def bsky_create_post(
+    jwt: str,
+    did: str,
+    caption: str,
+    images: List[Dict[str, Any]],
+) -> Dict[str, str]:
     record = {
         "$type": "app.bsky.feed.post",
         "text": caption,
@@ -136,12 +139,7 @@ def post_to_bluesky(item: Dict[str, Any], caption: str, handle: str, app_passwor
         "createdAt": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"),
         "embed": {
             "$type": "app.bsky.embed.images",
-            "images": [
-                {
-                    "alt": f"{item.get('title', 'Artwork')} — 2D digital illustration by AglowSchalker (human-made, no AI).",
-                    "image": blob,
-                }
-            ],
+            "images": images,
         },
     }
     post_req = urllib.request.Request(
@@ -150,8 +148,107 @@ def post_to_bluesky(item: Dict[str, Any], caption: str, handle: str, app_passwor
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {jwt}"},
     )
     with urllib.request.urlopen(post_req, timeout=12) as resp:
-        res = json.loads(resp.read().decode("utf-8"))
-        return res.get("uri", "")
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def setup_bluesky_profile_and_pin(profile: Dict[str, Any], handle: str, app_password: str) -> None:
+    """Uploads avatar, banner, bio, and publishes + pins the official Commission Sheet post."""
+    artist = profile.get("artist", {})
+    links = profile.get("links", {})
+    nick = artist.get("nickname", "AglowSchalker")
+    slots = artist.get("slots_available", 4)
+    email = artist.get("contact_email", "schalker.work@gmail.com")
+    discord = artist.get("discord_username", "aglowschalker")
+    portfolio = links.get("portfolio_main", "https://aglowschalker.github.io/portfolio")
+
+    auth = bsky_login(handle, app_password)
+    jwt, did = auth["jwt"], auth["did"]
+
+    avatar_path = BASE_DIR / "assets" / "export" / "avatar_pfp.png"
+    banner_path = BASE_DIR / "assets" / "export" / "banner_1500x500.jpg"
+    sheet_path = BASE_DIR / "assets" / "export" / "commission_sheet.jpg"
+    collage_path = BASE_DIR / "assets" / "export" / "reddit_for_hire_collage.jpg"
+
+    # 1. Publish pinned commission sheet + collage post
+    pin_caption = (
+        f"📌 COMMISSIONS OPEN ({slots} slots) — {nick}!\n\n"
+        f"• Sketch: $5–$30 | Flat Color: $10–$60 | Full Render: $25–$75\n"
+        f"• DnD, OCs, Fantasy, Anthro/Furry, Ref Sheets (SFW Only • No AI 🚫🤖)\n\n"
+        f"🎨 Portfolio & Price Calculator: {portfolio}\n"
+        f"📩 Discord: {discord} | Email: {email}\n\n"
+        f"#commissionsopen #dndart #characterart #furryart #humanartist #noai"
+    )
+    pin_images = []
+    if sheet_path.exists():
+        pin_images.append(
+            {
+                "alt": f"{nick} Official Commission Price Sheet (Sketch / Flat Color / Full Render)",
+                "image": bsky_upload_blob(sheet_path, jwt, "image/jpeg"),
+            }
+        )
+    if collage_path.exists():
+        pin_images.append(
+            {
+                "alt": f"{nick} Character & Fantasy Illustration Portfolio Collage",
+                "image": bsky_upload_blob(collage_path, jwt, "image/jpeg"),
+            }
+        )
+    pin_res = bsky_create_post(jwt, did, pin_caption, pin_images)
+    print(f"✅ Закреплённый пост с прайсом опубликован: {pin_res.get('uri', '')}")
+
+    # 2. Update Bluesky profile (displayName, description, avatar, banner, pinnedPost)
+    bio_text = (
+        f"🎨 {artist.get('tagline_en', '2D Digital Artist')}\n"
+        f"✨ Commissions: {artist.get('status', 'OPEN')} ({slots} slots) | SFW | No AI 🚫🤖\n"
+        f"💬 Discord: {discord} | ✉️ {email}\n"
+        f"🔗 {portfolio}"
+    )
+    profile_record: Dict[str, Any] = {
+        "$type": "app.bsky.actor.profile",
+        "displayName": nick,
+        "description": bio_text,
+    }
+    if avatar_path.exists():
+        profile_record["avatar"] = bsky_upload_blob(avatar_path, jwt, "image/png")
+    if banner_path.exists():
+        profile_record["banner"] = bsky_upload_blob(banner_path, jwt, "image/jpeg")
+    if pin_res.get("uri") and pin_res.get("cid"):
+        profile_record["pinnedPost"] = {"uri": pin_res["uri"], "cid": pin_res["cid"]}
+
+    put_req = urllib.request.Request(
+        "https://bsky.social/xrpc/com.atproto.repo.putRecord",
+        data=json.dumps(
+            {
+                "repo": did,
+                "collection": "app.bsky.actor.profile",
+                "rkey": "self",
+                "record": profile_record,
+            }
+        ).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {jwt}"},
+    )
+    with urllib.request.urlopen(put_req, timeout=15) as resp:
+        if resp.status == 200:
+            print(f"✅ Профиль Bluesky ({handle}) оформлен: аватарка, баннер, Bio и закреп поставлены!")
+
+
+def post_to_bluesky(item: Dict[str, Any], caption: str, handle: str, app_password: str) -> str:
+    auth = bsky_login(handle, app_password)
+    jwt, did = auth["jwt"], auth["did"]
+    img_path = SITE_DIR / item["file"]
+    blob = bsky_upload_blob(img_path, jwt, "image/jpeg")
+    res = bsky_create_post(
+        jwt,
+        did,
+        caption,
+        [
+            {
+                "alt": f"{item.get('title', 'Artwork')} — 2D digital illustration by AglowSchalker (human-made, no AI).",
+                "image": blob,
+            }
+        ],
+    )
+    return res.get("uri", "")
 
 
 def post_to_telegram_channel(item: Dict[str, Any], caption: str, token: str, channel_id: str) -> bool:
@@ -183,12 +280,24 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Publish portfolio works to Bluesky / Telegram channel")
     parser.add_argument("--platform", choices=["bluesky", "telegram", "all"], default="bluesky")
     parser.add_argument("--limit", type=int, default=1, help="Number of unposted artworks to publish per run")
+    parser.add_argument("--setup-bluesky", action="store_true", help="Setup Bluesky avatar, banner, bio & pinned price sheet")
     parser.add_argument("--publish", action="store_true", help="Actually publish (without this flag runs in safe dry-run mode)")
     args = parser.parse_args()
 
     profile = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     gallery = profile.get("gallery", [])
     history = load_history()
+
+    if args.setup_bluesky:
+        if not args.publish:
+            print("🧪 [DRY-RUN] --setup-bluesky загрузит avatar_pfp.png, banner_1500x500.jpg, Bio и закрепит пост с commission_sheet.jpg + reddit_for_hire_collage.jpg. Добавь --publish после ввода BLUESKY_APP_PASSWORD в .env.")
+        else:
+            handle = os.environ.get("BLUESKY_HANDLE", "").strip()
+            app_pw = os.environ.get("BLUESKY_APP_PASSWORD", "").strip()
+            if not handle or not app_pw:
+                print("[!] Укажите BLUESKY_HANDLE и BLUESKY_APP_PASSWORD в .env.")
+            else:
+                setup_bluesky_profile_and_pin(profile, handle, app_pw)
 
     platforms = ["bluesky", "telegram"] if args.platform == "all" else [args.platform]
     mode_label = "LIVE PUBLISH" if args.publish else "DRY-RUN PREVIEW (без публикации)"
