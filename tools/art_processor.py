@@ -45,13 +45,13 @@ CURATED_ARTWORKS: List[Tuple[str, str, str]] = [
     ("hug.png", "09_halfbody_elven_embrace.png", "Elven Father & Child Embrace"),
     ("thehistory.png", "10_halfbody_couple_moment.png", "Romantic Couple Portrait"),
     ("othergirls.png", "11_halfbody_mother_and_child.png", "Mother & Child Warmth"),
-    ("DGYHUOK;.png", "12_halfbody_tactical_operative.png", "Tactical Hooded Operative"),
+    ("DGYHUOK;.png", "12_fullbody_nauseaxe_404.png", "NauseAxe_404 (Monster x Mediator)"),
     # Full-body & Scenes
-    ("weddingday.png", "13_fullbody_elven_wedding.png", "Elven Wedding Illustration"),
+    ("weddingday.png", "13_halfbody_elven_wedding.png", "Elven Wedding Illustration"),
     ("girls.png", "14_fullbody_bioluminescent_forest.png", "Bioluminescent Forest Duo"),
     ("cardrive.png", "15_fullbody_surreal_roadside.png", "Surreal Roadside Scene"),
     ("длябиговогосани.png", "16_fullbody_scifi_anthro_bunny.png", "Sci-Fi Anthro Character"),
-    ("безтекста.png", "17_fullbody_dapper_anthro.png", "Dapper Anthro Gentleman"),
+    ("безтекста.png", "17_halfbody_dapper_anthro.png", "Dapper Anthro Gentleman"),
     # Reference Sheets & Character Designs
     ("реф.png", "18_refsheet_lyria_elven_bard.png", "Lyria Character Sheet"),
     ("вампиры.png", "19_refsheet_vampire_duo.png", "Vampire Duo Concept Sheet"),
@@ -283,8 +283,8 @@ def import_from_source(source_dir: Path, nickname: str) -> Dict[str, str]:
     build_social_banner(source_dir, pfp_src if pfp_src.exists() else None, nickname)
     collage_sources = [
         RAW_DIR / "01_headshot_drow_archmage.png",
-        RAW_DIR / "13_fullbody_elven_wedding.png",
-        RAW_DIR / "17_fullbody_dapper_anthro.png",
+        RAW_DIR / "13_halfbody_elven_wedding.png",
+        RAW_DIR / "17_halfbody_dapper_anthro.png",
         RAW_DIR / "18_refsheet_lyria_elven_bard.png",
     ]
     build_reddit_collage([p for p in collage_sources if p.exists()], nickname)

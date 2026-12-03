@@ -306,7 +306,7 @@ Commissions are OPEN (4 slots)! Sketch / Flat Color / Full Render available.
 #art #digitalart #commissionsopen #characterart #dndart #oc #humanartist #noai
 ```
 ---
-## 12. Арт: `Tactical Hooded Operative` (`site/assets/gallery/12_halfbody_tactical_operative_web.jpg`)
+## 12. Арт: `NauseAxe_404 (Monster x Mediator)` (`site/assets/gallery/12_fullbody_nauseaxe_404_web.jpg`)
 
 ### 📌 Куда выложить на Reddit:
 - Профильные арт-сабреддиты (для кармы и органики): `r/Illustration`, `r/characterdrawing`, `r/DnD`, `r/DigitalArt`, `r/FantasyArtists`
@@ -314,7 +314,7 @@ Commissions are OPEN (4 slots)! Sketch / Flat Color / Full Render available.
 
 **Заголовок для арт-сабреддитов (нативный, для просмотров и кармы):**
 ```text
-[OC] Tactical Hooded Operative — 2D digital illustration by AglowSchalker
+[OC] NauseAxe_404 (Monster x Mediator) — 2D digital illustration by AglowSchalker
 ```
 
 **Заголовок для бирж (`r/HungryArtists`, `r/commissions`):**
@@ -324,7 +324,7 @@ Commissions are OPEN (4 slots)! Sketch / Flat Color / Full Render available.
 
 ### 🦋 Текст для Bluesky / Cara / X:
 ```text
-✨ Tactical Hooded Operative ✨
+✨ NauseAxe_404 (Monster x Mediator) ✨
 
 Commissions are OPEN (4 slots)! Sketch / Flat Color / Full Render available.
 🎨 Portfolio & Interactive Price Calculator: https://aglowschalker.github.io/portfolio
@@ -333,7 +333,7 @@ Commissions are OPEN (4 slots)! Sketch / Flat Color / Full Render available.
 #art #digitalart #commissionsopen #characterart #dndart #oc #humanartist #noai
 ```
 ---
-## 13. Арт: `Elven Wedding Illustration` (`site/assets/gallery/13_fullbody_elven_wedding_web.jpg`)
+## 13. Арт: `Elven Wedding Illustration` (`site/assets/gallery/13_halfbody_elven_wedding_web.jpg`)
 
 ### 📌 Куда выложить на Reddit:
 - Профильные арт-сабреддиты (для кармы и органики): `r/Illustration`, `r/characterdrawing`, `r/DnD`, `r/DigitalArt`, `r/FantasyArtists`
@@ -441,7 +441,7 @@ Commissions are OPEN (4 slots)! Sketch / Flat Color / Full Render available.
 #art #digitalart #commissionsopen #characterart #dndart #oc #humanartist #noai
 ```
 ---
-## 17. Арт: `Dapper Anthro Gentleman` (`site/assets/gallery/17_fullbody_dapper_anthro_web.jpg`)
+## 17. Арт: `Dapper Anthro Gentleman` (`site/assets/gallery/17_halfbody_dapper_anthro_web.jpg`)
 
 ### 📌 Куда выложить на Reddit:
 - Профильные арт-сабреддиты (для кармы и органики): `r/Illustration`, `r/characterdrawing`, `r/DnD`, `r/DigitalArt`, `r/FantasyArtists`, `r/furry`, `r/anthro`

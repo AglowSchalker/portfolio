@@ -162,8 +162,9 @@ function renderSite() {
     : `COMMISSIONS ${artist.status || "OPEN"} • ${artist.slots_available || 4} SLOTS AVAILABLE`;
   document.getElementById("hero-status").textContent = statusText;
 
+  const turnaroundRu = (artist.turnaround_days || "14–21 days").replace("days", "день").replace("14–21 день", "14–21 день");
   document.getElementById("badge-turnaround").textContent =
-    currentLang === "ru" ? `⏱ Срок: ${artist.turnaround_days || "3–10 дней"}` : `⏱ Turnaround: ${artist.turnaround_days || "3–10 days"}`;
+    currentLang === "ru" ? `⏱ Срок: ${turnaroundRu}` : `⏱ Turnaround: ${artist.turnaround_days || "14–21 days"}`;
 
   // Social chips
   const socialContainer = document.getElementById("social-links");

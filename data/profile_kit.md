@@ -31,7 +31,7 @@ Hi! I'm AglowSchalker, a 2D digital illustrator specializing in semi-realistic &
 🌟 Why work with me:
 • 100% Human-Made Art (Sketch -> Flat Color -> Full Render WIP updates at every stage)
 • Flexible formats: Sketch ($5–$30), Flat Color ($10–$60), and Full Render ($25–$75)
-• Fast & clear communication (Turnaround time: 3–10 days)
+• Fast & clear communication (Turnaround time: 14–21 days)
 • High-resolution 300 DPI PNG ready for avatars, character sheets, prints & gifts
 
 💳 Payment Methods: PayPal (Invoice) / Boosty / Hipolink / Lava.top (Cards worldwide) / Kaspi / СБП (СНГ)
@@ -45,7 +45,7 @@ Hi! I'm AglowSchalker, a 2D digital illustrator specializing in semi-realistic &
 
 ### Заголовок для постов `[For Hire]` на Reddit (`r/HungryArtists`, `r/commissions`, `r/artcommissions`):
 ```text
-[FOR HIRE] AglowSchalker — 2D Character & Fantasy Artist! DnD, OCs, Anthro & Portraits (Sketch from $5 | Full Render $25–$75 | 3–10 days)
+[FOR HIRE] AglowSchalker — 2D Character & Fantasy Artist! DnD, OCs, Anthro & Portraits (Sketch from $5 | Full Render $25–$75 | 14–21 days)
 ```
 
 ### Текст поста / комментария под постом:
@@ -82,7 +82,7 @@ Hi everyone! I'm **AglowSchalker** and my commissions are currently **OPEN** (4 
 1. Send your character references & idea via DM, email (`schalker.work@gmail.com`), Discord (`schalkerr`), or my website calculator.
 2. We confirm the price and I create a rough sketch (up to 3 free revisions at the sketch stage).
 3. Payment via **PayPal (Invoice) / Boosty / Hipolink / Lava.top (Cards worldwide) / Kaspi / СБП (СНГ)** (50% upfront / 50% after sketch approval, or 100% upfront for sketches).
-4. You receive regular WIP updates (sketch -> lineart/flat color -> final shading) and the high-res 300 DPI PNG within **3–10 days**!
+4. You receive regular WIP updates (sketch -> lineart/flat color -> final shading) and the high-res 300 DPI PNG within **14–21 days**!
 ```
 
 ---
@@ -101,7 +101,7 @@ Hi everyone! I'm **AglowSchalker** and my commissions are currently **OPEN** (4 
 
 ### Что входит в каждый заказ:
 - Поэтапное согласование: скетч (бесплатные правки позы и деталей) -> базовый цвет -> финальный рендер.
-- Срок выполнения: **3–10 days**.
+- Срок выполнения: **14–21 days**.
 - Готовый файл в высоком разрешении (PNG 300 DPI).
 
 📩 Связь: `schalker.work@gmail.com` | 🔗 **Портфолио и калькулятор стоимости:** https://aglowschalker.github.io/portfolio
@@ -127,7 +127,7 @@ Hi everyone! I'm **AglowSchalker** and my commissions are currently **OPEN** (4 
 3. **Revisions & Process**
    - **Sketch stage:** Up to 3 major revisions (pose, outfit, expression) are included for free.
    - **Color/Render stage:** Minor color/lighting adjustments are free. Major redraws of already approved lineart may incur a small fee ($10–$20).
-   - **Turnaround time:** Typically 3–10 days depending on complexity.
+   - **Turnaround time:** Typically 14–21 days depending on complexity.
 
 4. **Usage Rights**
    - Base prices are for **Personal Use** (social media avatars, tabletop character sheets, personal prints, gifts).

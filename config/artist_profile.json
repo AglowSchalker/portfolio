@@ -8,7 +8,7 @@
     "tagline_ru": "2D Художник-иллюстратор • Персонажи, фэнтези, DnD, антро и портреты",
     "status": "OPEN",
     "slots_available": 4,
-    "turnaround_days": "3–10 days",
+    "turnaround_days": "14–21 days",
     "contact_email": "schalker.work@gmail.com",
     "telegram_username": "",
     "discord_username": "schalkerr",
@@ -333,15 +333,15 @@
       "dimensions": "1600x1600"
     },
     {
-      "file": "assets/gallery/12_halfbody_tactical_operative_web.jpg",
-      "title": "Tactical Hooded Operative",
-      "category": "halfbody",
+      "file": "assets/gallery/12_fullbody_nauseaxe_404_web.jpg",
+      "title": "NauseAxe_404 (Monster x Mediator)",
+      "category": "fullbody",
       "dimensions": "1600x1600"
     },
     {
-      "file": "assets/gallery/13_fullbody_elven_wedding_web.jpg",
+      "file": "assets/gallery/13_halfbody_elven_wedding_web.jpg",
       "title": "Elven Wedding Illustration",
-      "category": "fullbody",
+      "category": "halfbody",
       "dimensions": "1600x1200"
     },
     {
@@ -363,9 +363,9 @@
       "dimensions": "1146x1600"
     },
     {
-      "file": "assets/gallery/17_fullbody_dapper_anthro_web.jpg",
+      "file": "assets/gallery/17_halfbody_dapper_anthro_web.jpg",
       "title": "Dapper Anthro Gentleman",
-      "category": "fullbody",
+      "category": "halfbody",
       "dimensions": "1600x1333"
     },
     {
