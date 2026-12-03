@@ -224,6 +224,7 @@ window.ARTIST_PROFILE = {
     "portfolio_main": "https://aglowschalker.github.io/portfolio",
     "deviantart": "https://www.deviantart.com/aglowschalker",
     "cara": "https://cara.app/aglowschalker",
+    "kofi": "https://ko-fi.com/aglowschalker",
     "artstation": "https://www.artstation.com/aglowschalker",
     "vgen": "https://vgen.co/aglowschalker",
     "bluesky": "https://bsky.app/profile/aglowschalker.bsky.social",

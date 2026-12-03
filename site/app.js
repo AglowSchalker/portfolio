@@ -171,6 +171,7 @@ function renderSite() {
   const socialMap = [
     ["DeviantArt", links.deviantart],
     ["Cara", links.cara],
+    ["Ko-fi", links.kofi],
     ["VGen", links.vgen],
     ["Bluesky", links.bluesky],
     ["ArtStation", links.artstation],
